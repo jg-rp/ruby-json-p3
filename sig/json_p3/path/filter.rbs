@@ -39,9 +39,29 @@ module JSONP3
         LOGICAL_AND: 4
 
         PREFIX: 7
+
+        HIGHEST: 9
       end
 
       def to_canonical_string: (Expression expression, Integer parent_precedence) -> String
+    end
+
+    class ParenthesizedExpression < Expression
+      @expr: Expression
+
+      attr_reader expr: Expression
+
+      def initialize: (t_token token, Expression expr) -> void
+
+      def evaluate: (FilterContext context) -> untyped
+
+      def to_s: () -> String
+
+      def ==: (untyped other) -> bool
+
+      alias eql? ==
+
+      def hash: () -> Integer
     end
 
     # Base class for expression literals.

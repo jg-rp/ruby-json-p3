@@ -49,6 +49,7 @@ module JSONP3
     class TypeError < Error; end
     class NameError < Error; end
     class RecursionError < Error; end
+    class IRegexpError < JSONP3::Error; end
   end
 
   class Pointer

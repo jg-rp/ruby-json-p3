@@ -31,11 +31,12 @@ module JSONP3
 
     # The name selector select values from hashes given a key.
     class NameSelector < Selector
-      attr_reader :name
+      attr_reader :name, :singular_safe
 
-      def initialize(env, token, name)
+      def initialize(env, token, name, singular_safe:)
         super(env, token)
         @name = name
+        @singular_safe = singular_safe
       end
 
       def resolve(node)
@@ -47,7 +48,7 @@ module JSONP3
       end
 
       def singular?
-        true
+        @singular_safe
       end
 
       def to_s
@@ -70,7 +71,7 @@ module JSONP3
     # This non-standard name selector selects values from hashes given a string or
     # symbol key.
     class SymbolNameSelector < NameSelector
-      def initialize(env, token, name)
+      def initialize(env, token, name, singular_safe:)
         super
         @sym = @name.to_sym
       end
@@ -92,11 +93,12 @@ module JSONP3
 
     # The index selector selects values from arrays given an index.
     class IndexSelector < Selector
-      attr_reader :index
+      attr_reader :index, :singular_safe
 
-      def initialize(env, token, index)
+      def initialize(env, token, index, singular_safe:)
         super(env, token)
         @index = index
+        @singular_safe = singular_safe
       end
 
       def resolve(node)
@@ -111,7 +113,7 @@ module JSONP3
       end
 
       def singular?
-        true
+        @singular_safe
       end
 
       def to_s
@@ -207,7 +209,7 @@ module JSONP3
           norm_end = normalized_index(@stop, -1, length, @step)
         end
 
-        (norm_start...norm_end).step(@step).map { |i| node.new_child(node.value[i], i) }
+        (norm_start...norm_end).step(@step).map { |i| node.new_child(node.value[i], i) } # steep:ignore
       end
 
       def to_s

@@ -57,30 +57,60 @@ module JSONP3
         LOGICAL_OR = 3
         LOGICAL_AND = 4
         PREFIX = 7
+        HIGHEST = 9
       end
 
       def to_canonical_string(expression, parent_precedence)
-        if expression.instance_of? LogicalAndExpression
+        case expression
+        when LogicalAndExpression
           left = to_canonical_string(expression.left, Precedence::LOGICAL_AND)
           right = to_canonical_string(expression.right, Precedence::LOGICAL_AND)
           expr = "#{left} && #{right}"
-          return parent_precedence >= Precedence::LOGICAL_AND ? "(#{expr})" : expr
-        end
-
-        if expression.instance_of? LogicalOrExpression
+          parent_precedence >= Precedence::LOGICAL_AND ? "(#{expr})" : expr
+        when LogicalOrExpression
           left = to_canonical_string(expression.left, Precedence::LOGICAL_OR)
           right = to_canonical_string(expression.right, Precedence::LOGICAL_OR)
           expr = "#{left} || #{right}"
-          return parent_precedence >= Precedence::LOGICAL_OR ? "(#{expr})" : expr
-        end
-
-        if expression.instance_of? LogicalNotExpression
+          parent_precedence >= Precedence::LOGICAL_OR ? "(#{expr})" : expr
+        when LogicalNotExpression
           operand = to_canonical_string(expression.expression, Precedence::PREFIX)
           expr = "!#{operand}"
-          return parent_precedence > Precedence::PREFIX ? `(#{expr})` : expr
+          parent_precedence > Precedence::PREFIX ? `(#{expr})` : expr
+        when ParenthesizedExpression
+          to_canonical_string(expression.expr, Precedence::HIGHEST)
+        else
+          expression.to_s
         end
+      end
+    end
 
-        expression.to_s
+    # An expression surrounded by parentheses.
+    class ParenthesizedExpression < Expression
+      attr_reader :expr
+
+      def initialize(token, expr)
+        super(token)
+        @expr = expr
+      end
+
+      def evaluate(context)
+        @expr.evaluate(context)
+      end
+
+      def to_s
+        @expr.to_s
+      end
+
+      def ==(other)
+        self.class == other.class &&
+          @expr == other.expr &&
+          @token == other.token
+      end
+
+      alias eql? ==
+
+      def hash
+        [@expr, @token].hash
       end
     end
 

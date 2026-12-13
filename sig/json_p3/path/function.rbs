@@ -1,7 +1,5 @@
 module JSONP3
   module Path
-    def self.map_iregexp: (String pattern) -> String
-                        
     # Base class for all filter functions.
     class FunctionExtension
       ARG_TYPES: Array[Symbol]
@@ -30,6 +28,8 @@ module JSONP3
 
       @raise_errors: (true | false)
 
+      @iregexp: (true | false)
+
       @cache: LRUCache
 
       ARG_TYPES: ::Array[Symbol]
@@ -40,16 +40,12 @@ module JSONP3
       #   zero or negative to disable the cache.
       # @param raise_errors [Boolean] if _false_ (the default), return _false_ when this
       #   function causes a RegexpError instead of raising the exception.
-      def initialize: (?::Integer cache_size, ?raise_errors: bool) -> void
+      def initialize: (?::Integer cache_size, ?raise_errors: bool, ?iregexp: bool) -> void
 
       # @param value [String]
       # @param pattern [String]
       # @return Boolean
       def call: (untyped value, untyped pattern) -> untyped
-
-      private
-
-      def full_match: (String pattern) -> String
     end
 
     # The standard `search` function.
@@ -58,6 +54,8 @@ module JSONP3
 
       @raise_errors: (true | false)
 
+      @iregexp: (true | false)
+
       @cache: LRUCache
 
       ARG_TYPES: ::Array[Symbol]
@@ -68,7 +66,7 @@ module JSONP3
       #   zero or negative to disable the cache.
       # @param raise_errors [Boolean] if _false_ (the default), return _false_ when this
       #   function causes a RegexpError instead of raising the exception.
-      def initialize: (?::Integer cache_size, ?raise_errors: bool) -> void
+      def initialize: (?::Integer cache_size, ?raise_errors: bool, ?iregexp: bool) -> void
 
       # @param value [String]
       # @param pattern [String]

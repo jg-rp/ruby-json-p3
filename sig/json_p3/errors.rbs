@@ -29,6 +29,9 @@ module JSONP3
 
     class RecursionError < Error
     end
+
+    class IRegexpError < JSONP3::Error
+    end
   end
 
   class Pointer

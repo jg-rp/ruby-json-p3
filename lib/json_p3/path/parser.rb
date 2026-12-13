@@ -54,6 +54,9 @@ module JSONP3
         :token_ne
       ]
 
+      RE_INT = /\A-?([1-9][0-9]*|0)([eE]\+?[0-9]+)?\z/
+      RE_FLOAT = /\A-?([1-9][0-9]*|0)\.[0-9]+(?:[eE][+-]?[0-9]+)?|-?([1-9][0-9]*|0)[eE]-[0-9]+\z/
+
       # @param env [JSONPathEnvironment]
       # @param query [String]
       # @param tokens [Array[t_token]]
@@ -88,7 +91,12 @@ module JSONP3
       end
 
       def skip(kind)
-        @pos += 1 if (@tokens[@pos] || @eoi).first == kind
+        if (@tokens[@pos] || @eoi).first == kind
+          @pos += 1
+          true
+        else
+          false
+        end
       end
 
       def kind = (@tokens[@pos] || @eoi).first
@@ -164,7 +172,8 @@ module JSONP3
           @env.class::NAME_SELECTOR.new(
             @env,
             token,
-            JSONP3::Path.get_token_value(token, @query)
+            JSONP3::Path.get_token_value(token, @query),
+            singular_safe: true
           )
         when :token_asterisk
           WildcardSelector.new(@env, token)
@@ -182,28 +191,32 @@ module JSONP3
         selectors = [] #: Array[Selector]
 
         loop do
-          skip(:token_trivia)
+          ws = skip(:token_trivia)
 
           case peek.first
           when :token_rbracket
             break
           when :token_index
-            selectors << parse_index_or_slice
+            selectors << parse_index_or_slice(leading_ws: ws)
           when :token_double_quoted_string, :token_single_quoted_string
             token = self.next
+            singular_safe = !ws && kind != :token_trivia
             selectors << @env.class::NAME_SELECTOR.new(
               @env,
               token,
-              JSONP3::Path.get_token_value(token, @query)
+              JSONP3::Path.get_token_value(token, @query),
+              singular_safe: singular_safe
             )
           when :token_double_quoted_esc_string, :token_single_quoted_esc_string
             token = self.next
+            singular_safe = !ws && kind != :token_trivia
             selectors << @env.class::NAME_SELECTOR.new(
               @env,
               token,
               JSONP3::Path.unescape(
                 JSONP3::Path.get_token_value(token, @query), token, @query
-              )
+              ),
+              singular_safe: singular_safe
             )
           when :token_colon
             selectors << parse_slice_selector
@@ -263,12 +276,15 @@ module JSONP3
         selectors
       end
 
-      def parse_index_or_slice
+      def parse_index_or_slice(leading_ws:)
         token = self.next
         index = parse_i_json_int(token)
-        skip(:token_trivia)
+        ws = skip(:token_trivia)
 
-        return @env.class::INDEX_SELECTOR.new(@env, token, index) unless peek.first == :token_colon
+        unless peek.first == :token_colon
+          return @env.class::INDEX_SELECTOR.new(@env, token, index,
+                                                singular_safe: !leading_ws && !ws)
+        end
 
         stop = nil
         step = nil
@@ -431,7 +447,7 @@ module JSONP3
       end
 
       def parse_grouped_expression
-        eat(:token_lparen)
+        token = eat(:token_lparen)
         expr = parse_filter_expression(Precedence::LOWEST)
 
         loop do
@@ -453,15 +469,23 @@ module JSONP3
 
         skip(:token_trivia)
         eat(:token_rparen)
-        expr
+        ParenthesizedExpression.new(token, expr)
       end
 
       def parse_prefix_expression
         token = eat(:token_not)
-        LogicalNotExpression.new(
-          token,
-          parse_filter_expression(Precedence::PREFIX)
-        )
+        expr = parse_filter_expression(Precedence::PREFIX)
+        throw_for_not_compared(expr)
+
+        unless expr.is_a?(QueryExpression) || expr.is_a?(ParenthesizedExpression) || expr.is_a?(FunctionExpression)
+          raise SyntaxError.new(
+            "logical not op must be followed by a query, function or group expression",
+            token,
+            @query
+          )
+        end
+
+        LogicalNotExpression.new(token, expr)
       end
 
       def parse_infix_expression(left)
@@ -517,7 +541,7 @@ module JSONP3
         token = self.next
         value = JSONP3::Path.get_token_value(token, @query)
 
-        if value.start_with?("0") && value.length > 1
+        unless value.match?(RE_INT)
           raise SyntaxError.new(
             "invalid integer literal",
             token,
@@ -532,7 +556,7 @@ module JSONP3
         token = self.next
         value = JSONP3::Path.get_token_value(token, @query)
 
-        if value.start_with?("0") && value.split(".").first.length > 1
+        unless value.match?(RE_FLOAT)
           raise SyntaxError.new(
             "invalid float literal",
             token,
@@ -605,18 +629,28 @@ module JSONP3
       end
 
       def throw_for_non_comparable(expression)
-        if expression.is_a?(QueryExpression) && !expression.query.singular?
+        case expression
+        when QueryExpression
+          unless expression.query.singular?
+            raise TypeError.new(
+              "non-singular query is not comparable",
+              expression.token,
+              @query
+            )
+          end
+        when FunctionExpression
+          unless expression.func.class::RETURN_TYPE == :value_expression
+            raise TypeError.new(
+              "result of #{expression.name}() is not comparable",
+              expression.token,
+              @query
+            )
+          end
+        when FilterExpressionLiteral
+          nil
+        else
           raise TypeError.new(
-            "non-singular query is not comparable",
-            expression.token,
-            @query
-          )
-        end
-
-        if expression.is_a?(FunctionExpression) &&
-           expression.func.class::RETURN_TYPE != :value_expression
-          raise TypeError.new(
-            "result of #{expression.name}() is not comparable",
+            "expression is not comparable",
             expression.token,
             @query
           )
