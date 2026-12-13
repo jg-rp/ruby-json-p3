@@ -38,10 +38,14 @@ module JSONP3
     class NameSelector < Selector
       @name: String
 
+      @singular_safe: bool
+
       # @dynamic name
       attr_reader name: untyped
 
-      def initialize: (Environment env, t_token token, String name) -> void      
+      attr_reader singular_safe: bool
+
+      def initialize: (Environment env, t_token token, String name, singular_safe: bool) -> void      
     end
 
     # This non-standard name selector selects values from hashes given a string or
@@ -49,17 +53,21 @@ module JSONP3
     class SymbolNameSelector < NameSelector
       @sym: String
 
-      def initialize: (Environment env, t_token token, String name) -> void
+      def initialize: (Environment env, t_token token, String name, singular_safe: bool) -> void
     end
 
     # The index selector selects values from arrays given an index.
     class IndexSelector < Selector
       @index: Integer
 
+      @singular_safe: bool
+
       # @dynamic index
       attr_reader index: Integer
 
-      def initialize: (Environment env, t_token token, Integer index) -> void
+      attr_reader singular_safe: bool
+
+      def initialize: (Environment env, t_token token, Integer index, singular_safe: bool) -> void
 
       private
 

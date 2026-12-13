@@ -1,3 +1,17 @@
+## [1.1.0] - unreleased
+
+- Added the `iregexp` argument to `JSONP3::Path::Match` and `JSONP3::Path::Search` for controlling I-Regexp validation and mapping for JSONPath regular expression patterns.
+
+  The JSONPath spec (RFC 9535) requires the standard `match()` and `search()` functions to accept I-Regexp (RFC 9485) compliant patterns only.
+
+  I-Regexp validation is enabled by default. Previously we accepted and valid Ruby Regexp.
+
+- Fixed JSONPath expression parsing to reject bracket notation with whitespace between brackets and name or index selectors in singular queries.
+
+- Fixed JSONPath expression parsing to reject comparison expressions with a parenthesized operand.
+
+- Fixed JSONPath parsing to reject multiple consecutive not operators (`!`).
+
 ## [1.0.1] - 2026-10-18
 
 - Fixed the JSON Patch `move` operation overwriting the item at its target array index instead of inserting before it, which corrupted arrays when reordering their items. [RFC 6902 section 4.4](https://datatracker.ietf.org/doc/html/rfc6902#section-4.4) defines `move` as a `remove` followed by an `add`, and [section 4.1](https://datatracker.ietf.org/doc/html/rfc6902#section-4.1) says that when an `add` targets an array index "a new value is inserted into the array at the specified index".
@@ -17,7 +31,7 @@
 This major release includes breaking changes. No new features have been added.
 
 - Changed the JSONPath tokenizer and parser. The new parser is faster and more JIT friendly.
-- Changed our module and class layout to better separate JSONPath, JSON Pointer and JSON Patch, and to remove "stuttering". For example, previously we had `JSONP3::JSONPathEnvironment` and `JSONP3::JSONPathNode`. Now we have `JSONP3::Path::Environment` and `JSONP3::Path:Node`. This ASCII tree view show our new module and class hierarchy.
+- Changed our module and class layout to better separate JSONPath, JSON Pointer and JSON Patch, and to remove "stuttering". For example, previously we had `JSONP3::JSONPathEnvironment` and `JSONP3::JSONPathNode`. Now we have `JSONP3::Path::Environment` and `JSONP3::Path::Node`. This ASCII tree view show our new module and class hierarchy.
 
   ```
   module JSONP3

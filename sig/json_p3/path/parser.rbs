@@ -27,6 +27,10 @@ module JSONP3
 
       COMPARISON_OPERATORS: Set[Symbol]
 
+      RE_INT: Regexp
+
+      RE_FLOAT: Regexp
+
       # @param env [Environment]
       # @param query [String]
       # @param tokens [Array[t_token]]
@@ -36,7 +40,7 @@ module JSONP3
 
       def eat: (t_token_kind kind, ?String? message) -> t_token
 
-      def skip: (t_token_kind kind) -> void
+      def skip: (t_token_kind kind) -> bool
 
       def kind: () -> t_token_kind
 
@@ -52,7 +56,7 @@ module JSONP3
 
       def parse_bracketed_selectors: () -> Array[Selector]
 
-      def parse_index_or_slice: () -> Selector
+      def parse_index_or_slice: (leading_ws: bool) -> Selector
 
       def parse_slice_selector: () -> Selector
 

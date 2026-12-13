@@ -1,0 +1,26 @@
+module JSONP3
+  # JSONPath query expressions.
+  module Path
+    IREGEXP_UNICODE_CATEGORIES: Set[String]
+
+    IREGEXP_SINGLE_CHAR_ESCAPES: Set[String]
+
+    #  (String) -> bool
+    def self.check_iregexp: (String pattern) -> bool
+
+    #  (String, Integer, Integer) -> Integer
+    def self.check_char_class: (String pattern, Integer pos, Integer length) -> Integer
+
+    #  (String, Integer, Integer) -> [Integer, bool]
+    def self.parse_cc_atom: (String pattern, Integer pos, Integer length) -> [Integer, bool]
+
+    #  (String, Integer, Integer) -> Integer
+    def self.check_escape: (String pattern, Integer pos, Integer length) -> Integer
+
+    #  (String, Integer, Integer) -> Integer
+    def self.check_range_quantifier: (String pattern, Integer pos, Integer length) -> Integer
+
+    #  (String, ?escape_anchors: bool, ?wrap: bool) -> String
+    def self.map_iregexp: (String pattern, ?escape_anchors: bool, ?wrap: bool) -> String
+  end
+end

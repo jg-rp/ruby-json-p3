@@ -59,7 +59,7 @@ module JSONP3
       # Apply JSONPath expression _query_ to _value_.
       # @param query [String] the JSONPath expression
       # @param value [JSON-like data] the target JSON "document"
-      # @return [Array<JSONPath>]
+      # @return [Array<Node>]
       def find(query, value)
         compile(query).find(value)
       end
@@ -67,7 +67,7 @@ module JSONP3
       # Apply JSONPath expression _query_ to _value_.
       # @param query [String] the JSONPath expression
       # @param value [JSON-like data] the target JSON "document"
-      # @return [Enumerable<JSONPath>]
+      # @return [Enumerable<Node>]
       def find_enum(query, value)
         compile(query).find_enum(value)
       end
