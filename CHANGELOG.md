@@ -4,7 +4,17 @@
 
   The JSONPath spec (RFC 9535) requires the standard `match()` and `search()` functions to accept I-Regexp (RFC 9485) compliant patterns only.
 
-  I-Regexp validation is enabled by default. Previously we accepted and valid Ruby Regexp.
+  I-Regexp validation is disabled by default, deviating from the standard, until the next major release, at which time it will be enabled by default.
+
+  You can opt-in now by updating the `function_extensions` hash on an instance of `JSONP3::Path::Environment`.
+
+  ```ruby
+  env = JSONP3::Path::Environment.new
+  env.function_extensions["match"] = JSONP3::Path::Match.new(iregexp: true)
+  env.function_extensions["search"] = JSONP3::Path::Search.new(iregexp: true)
+
+  nodes = env.find("$[?match(@, '\\\\d+')]", %w[abc 123 12a 99])
+  ```
 
 - Fixed JSONPath expression parsing to reject bracket notation with whitespace between brackets and name or index selectors in singular queries.
 

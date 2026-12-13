@@ -11,9 +11,9 @@ module JSONP3
       #   zero or negative to disable the cache.
       # @param raise_errors [Boolean] if _false_ (the default), return _false_ when this
       #   function causes a RegexpError instead of raising the exception.
-      # @iregexp [bool] when _true_ (the default), check regular expression patterns
-      #   conform to the I-Regexp specification and escape anchors.
-      def initialize(cache_size = 128, raise_errors: false, iregexp: true)
+      # @iregexp [bool] when _true_, check regular expression patterns conform to the
+      #   I-Regexp specification and escape anchors. The default is _false_.
+      def initialize(cache_size = 128, raise_errors: false, iregexp: false)
         super()
         @cache_size = cache_size
         @raise_errors = raise_errors
