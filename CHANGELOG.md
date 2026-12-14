@@ -1,4 +1,4 @@
-## [1.1.0] - unreleased
+## [1.1.0] - 2026-12-14
 
 - Added the `iregexp` argument to `JSONP3::Path::Match` and `JSONP3::Path::Search` for controlling I-Regexp validation and mapping for JSONPath regular expression patterns.
 
