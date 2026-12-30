@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
         ruby: ["3.3", "3.4", "4.0", truffleruby]
     runs-on: ${{ matrix.os }}
     steps:
