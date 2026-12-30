@@ -1,3 +1,7 @@
+## [1.1.1] - unreleased
+
+- Fixed serialization of JSONPath queries. Previously we incorrectly removed parentheses following the logical not operator (`!`) when its operand was a comparison expression, resulting in the not operator binding to the left hand side of the comparison. Now we keep parentheses when needed.
+
 ## [1.1.0] - 2026-12-14
 
 - Added the `iregexp` argument to `JSONP3::Path::Match` and `JSONP3::Path::Search` for controlling I-Regexp validation and mapping for JSONPath regular expression patterns.

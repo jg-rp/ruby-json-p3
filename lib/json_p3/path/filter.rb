@@ -56,8 +56,8 @@ module JSONP3
         LOWEST = 1
         LOGICAL_OR = 3
         LOGICAL_AND = 4
-        PREFIX = 7
         HIGHEST = 9
+        PREFIX = 10
       end
 
       def to_canonical_string(expression, parent_precedence)
@@ -72,6 +72,36 @@ module JSONP3
           right = to_canonical_string(expression.right, Precedence::LOGICAL_OR)
           expr = "#{left} || #{right}"
           parent_precedence >= Precedence::LOGICAL_OR ? "(#{expr})" : expr
+        when EqExpression
+          left = to_canonical_string(expression.left, Precedence::LOGICAL_OR)
+          right = to_canonical_string(expression.right, Precedence::LOGICAL_OR)
+          expr = "#{left} == #{right}"
+          parent_precedence > Precedence::LOWEST ? "(#{expr})" : expr
+        when NeExpression
+          left = to_canonical_string(expression.left, Precedence::LOGICAL_OR)
+          right = to_canonical_string(expression.right, Precedence::LOGICAL_OR)
+          expr = "#{left} != #{right}"
+          parent_precedence > Precedence::LOWEST ? "(#{expr})" : expr
+        when LtExpression
+          left = to_canonical_string(expression.left, Precedence::LOGICAL_OR)
+          right = to_canonical_string(expression.right, Precedence::LOGICAL_OR)
+          expr = "#{left} < #{right}"
+          parent_precedence > Precedence::LOWEST ? "(#{expr})" : expr
+        when LeExpression
+          left = to_canonical_string(expression.left, Precedence::LOGICAL_OR)
+          right = to_canonical_string(expression.right, Precedence::LOGICAL_OR)
+          expr = "#{left} <= #{right}"
+          parent_precedence > Precedence::LOWEST ? "(#{expr})" : expr
+        when GtExpression
+          left = to_canonical_string(expression.left, Precedence::LOGICAL_OR)
+          right = to_canonical_string(expression.right, Precedence::LOGICAL_OR)
+          expr = "#{left} > #{right}"
+          parent_precedence > Precedence::LOWEST ? "(#{expr})" : expr
+        when GeExpression
+          left = to_canonical_string(expression.left, Precedence::LOGICAL_OR)
+          right = to_canonical_string(expression.right, Precedence::LOGICAL_OR)
+          expr = "#{left} >= #{right}"
+          parent_precedence > Precedence::LOWEST ? "(#{expr})" : expr
         when LogicalNotExpression
           operand = to_canonical_string(expression.expression, Precedence::PREFIX)
           expr = "!#{operand}"
